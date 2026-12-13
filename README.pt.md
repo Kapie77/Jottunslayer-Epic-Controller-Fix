@@ -74,10 +74,16 @@ powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
 
 ## Instalação — Linux (Proton / Wine)
 
-O jogo **não tem build nativo Linux** (a Epic não distribui cliente Linux), então
-no Linux ele roda via **Proton/Wine** (Heroic, Lutris, Steam). A DLL é a mesma;
-o que muda é que o Wine precisa ser instruído a carregar a DLL *nativa* em vez
-do XInput embutido dele:
+O [novo Epic Games Launcher](https://launcher.epicgames.com/) (Preview) tem build
+**nativa para Linux** (`.deb` para Ubuntu 22.04+/Debian 12+, AppImage para Fedora
+43+). Isso não elimina a necessidade de camada de compatibilidade aqui: o
+Jotunnslayer só existe em build Windows, e o próprio FAQ da Epic diz que jogos
+assim "podem precisar de uma camada de compatibilidade" — o launcher não fornece
+uma. Então no Linux você continua rodando o `Jotunnslayer.exe` (Windows) via
+**Proton/Wine** (Heroic, Lutris, Steam ou `wine` puro).
+
+A DLL é a mesma; o que muda é que o Wine precisa ser instruído a carregar a DLL
+*nativa* em vez do XInput embutido dele:
 
 ```bash
 ./scripts/install-proton.sh "/caminho/para/JotunnslayerHordesofrI2Zp"
@@ -98,6 +104,12 @@ WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"
 
 > Em Proton mais novos o problema pode nem acontecer: o Wine expõe o DualShock 4
 > via SDL como um controle XInput. Nesse caso o shim é opcional.
+
+Se você instalou o jogo pelo launcher novo de Linux, os arquivos são um build
+Windows dentro de um prefixo Wine. Aponte o script de instalação para a pasta que
+realmente contém o `Jotunnslayer.exe` (normalmente
+`~/Games/JotunnslayerHordesofrI2Zp`, ou `<prefixo>/drive_c/...`) e abra o jogo com
+o mesmo `WINEDLLOVERRIDES`/prefixo usado nessa instalação.
 
 ---
 
@@ -147,6 +159,9 @@ Guide).
 
 * Continua funcionando se o jogo for aberto pela Steam: o shim só *adiciona* um
   controle virtual, o resto é repassado ao XInput real.
+* Independente do launcher: funciona no Epic Games Launcher antigo e no novo Epic
+  Games Launcher Preview (Windows e a build nativa de Linux). O shim é só um
+  arquivo ao lado do `Jotunnslayer.exe`, não importa qual launcher abre o jogo.
 * Testado com DualShock 4 (USB). DualSense/DualSense Edge usam o mesmo layout e
   devem funcionar (vibração implementada só para o DS4).
 * DLL não assinada: alguns antivírus podem reclamar; é um proxy de XInput, código

@@ -75,10 +75,16 @@ powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
 
 ## Install — Linux (Proton / Wine)
 
-The game has **no native Linux build** (Epic does not ship a Linux client), so on
-Linux it runs through **Proton/Wine** (Heroic, Lutris, Steam). The DLL is the
-same; what changes is that Wine must be told to load the *native* DLL instead of
-its built-in XInput:
+Epic's [new Epic Games Launcher](https://launcher.epicgames.com/) (Preview) has a
+**native Linux build** (`.deb` for Ubuntu 22.04+/Debian 12+, AppImage for Fedora
+43+). That does not remove the need for a compatibility layer here: Jotunnslayer
+is a Windows-only build, and Epic's own FAQ says games like this "may need a
+compatibility layer" — the launcher does not ship one. So on Linux you still run
+the Windows `Jotunnslayer.exe` through **Proton/Wine** (Heroic, Lutris, Steam or
+plain `wine`).
+
+The DLL is the same; what changes is that Wine must be told to load the *native*
+DLL instead of its built-in XInput:
 
 ```bash
 ./scripts/install-proton.sh "/path/to/JotunnslayerHordesofrI2Zp"
@@ -99,6 +105,12 @@ WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"
 
 > On newer Proton the problem may not even happen: Wine exposes the DualShock 4
 > through SDL as an XInput controller. In that case the shim is optional.
+
+If you installed the game with the new Linux launcher, the files are a Windows
+build inside a Wine prefix. Point the install script at the folder that actually
+contains `Jotunnslayer.exe` (usually
+`~/Games/JotunnslayerHordesofrI2Zp`, or `<prefix>/drive_c/...`), then launch the
+game with the same `WINEDLLOVERRIDES`/prefix you used for that install.
 
 ---
 
@@ -148,6 +160,10 @@ Guide button).
 
 * It keeps working if the game is launched through Steam: the shim only *adds* a
   virtual controller, everything else is forwarded to the real XInput.
+* Launcher-agnostic: it works with the legacy Epic Games Launcher and with the new
+  Epic Games Launcher Preview (Windows and the native Linux build). The shim is
+  just a file next to `Jotunnslayer.exe`, it does not care which launcher starts
+  the game.
 * Tested with a DualShock 4 (USB). DualSense/DualSense Edge share the same layout
   and should work (rumble is implemented for the DS4 only).
 * Unsigned DLL: some antivirus tools may complain; it is an open-source XInput
