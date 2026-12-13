@@ -75,26 +75,33 @@ powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
 
 ## Install — Linux (Proton / Wine)
 
-Epic's [new Epic Games Launcher](https://launcher.epicgames.com/) (Preview) has a
-**native Linux build** (`.deb` for Ubuntu 22.04+/Debian 12+, AppImage for Fedora
-43+). That does not remove the need for a compatibility layer here: Jotunnslayer
-is a Windows-only build, and Epic's own FAQ says games like this "may need a
-compatibility layer" — the launcher does not ship one. So on Linux you still run
-the Windows `Jotunnslayer.exe` through **Proton/Wine** (Heroic, Lutris, Steam or
-plain `wine`).
+The [new Epic Games Launcher](https://launcher.epicgames.com/) (Preview) runs
+**natively on Linux** (`.deb` for Ubuntu 22.04+/Debian 12+, AppImage for Fedora
+43+) and installs Windows-only games into a Proton prefix it manages itself —
+recent builds use **GE-Proton** (GE-Proton 11). So the game still runs through
+Wine underneath; only the launcher is native.
 
-The DLL is the same; what changes is that Wine must be told to load the *native*
-DLL instead of its built-in XInput:
+**Try it without the shim first.** Under GE-Proton/Wine the DualShock 4 is usually
+already presented to the game as an XInput pad, so with the new launcher the
+controller may just work. If it does not, install the shim into the folder that
+holds `Jotunnslayer.exe` (inside the launcher's install folder):
 
 ```bash
-./scripts/install-proton.sh "/path/to/JotunnslayerHordesofrI2Zp"
+./scripts/install-proton.sh "$HOME/Games/JotunnslayerHordesofrI2Zp"
 ```
 
-Then configure the runner with:
+Wine must then load our DLL instead of its built-in XInput. Because the launcher
+starts the game for you, the variable has to be inherited from the launcher
+process — start the launcher from a shell that has it set:
 
+```bash
+WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b" epic-games-launcher
 ```
-WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"
-```
+
+(the binary name/path depends on the package; you can also export the variable
+from `~/.profile` or add it to the desktop entry's `Exec=` line).
+
+For other runners use the usual place:
 
 * **Steam (non-Steam game + Proton)** — Properties → Launch Options:
   `WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b" %command%`
@@ -103,14 +110,10 @@ WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"
 * **Lutris** — Runner options → DLL overrides: `xinput1_3=n,b` and
   System options → Environment variables with the same variable as above.
 
-> On newer Proton the problem may not even happen: Wine exposes the DualShock 4
-> through SDL as an XInput controller. In that case the shim is optional.
-
-If you installed the game with the new Linux launcher, the files are a Windows
-build inside a Wine prefix. Point the install script at the folder that actually
-contains `Jotunnslayer.exe` (usually
-`~/Games/JotunnslayerHordesofrI2Zp`, or `<prefix>/drive_c/...`), then launch the
-game with the same `WINEDLLOVERRIDES`/prefix you used for that install.
+> If `jotun_xinput_shim.log` stops right after `raw input registered, waiting for
+> a Sony pad`, Wine is not exposing the controller through Raw Input in that
+> prefix. The shim cannot help there — rely on GE-Proton/Wine's own XInput support
+> (or on Steam Input) instead.
 
 ---
 

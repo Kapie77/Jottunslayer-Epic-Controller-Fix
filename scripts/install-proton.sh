@@ -44,6 +44,13 @@ Pronto. Agora configure o runner (Proton/Wine) para preferir a DLL nativa:
 
 Como aplicar:
 
+  Epic Games Launcher (build nativa de Linux, Preview)
+    Quem abre o jogo e o launcher, entao a variavel precisa ser herdada por ele:
+
+      WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b" epic-games-launcher
+
+    (ou exporte no ~/.profile / no Exec= do atalho .desktop)
+
   Steam (jogo nao-Steam, Proton)
     Propriedades > Opcoes de inicializacao:
       WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b" %command%
