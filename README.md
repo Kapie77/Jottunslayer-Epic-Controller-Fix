@@ -1,59 +1,62 @@
-# Jotunnslayer — fix do controle na Epic Games
+# Jotunnslayer — controller fix for Epic Games
 
-Corrige o controle (DualShock 4, DualSense, DualSense Edge) que **não funciona no
-Jotunnslayer quando o jogo é aberto pela Epic Games**, sem precisar adicionar o
-jogo na Steam, sem driver (ViGEm/DS4Windows), sem serviço e sem admin.
+**English** | [Português (Brasil)](README.pt.md)
 
-É um `xinput1_3.dll` / `xinput1_4.dll` de proxy: é só jogar o arquivo na pasta do
-jogo. Se você abrir pela Steam, continua funcionando igual.
+Fixes the controller (DualShock 4, DualSense, DualSense Edge) that **does not work
+in Jotunnslayer when the game is launched from the Epic Games Launcher** — without
+adding the game to Steam, without a driver (ViGEm/DS4Windows), without a service
+and without admin rights.
+
+It is a proxy `xinput1_3.dll` / `xinput1_4.dll`: just drop the file next to the
+game executable. If you launch the game through Steam it keeps working the same.
 
 ---
 
-## O problema
+## The problem
 
-O jogo (Unity 6 / IL2CPP) tem um wrapper próprio de XInput
-(`GamesFarm.Input.Low.XInputImport` → `XInputGamePadGetState/SetState`) e carrega
-`xinput1_3.dll`. Nos logs do jogo:
+The game (Unity 6 / IL2CPP) ships its own XInput wrapper
+(`GamesFarm.Input.Low.XInputImport` → `XInputGamePadGetState/SetState`) and loads
+`xinput1_3.dll`. From the game logs:
 
-| Sessão | Log | Resultado |
+| Session | Log | Result |
 |---|---|---|
-| Epic puro | `Found supported raw input game pad: 054c-09cc-Wireless Controller` | controle **não** funciona |
-| Epic + Steam (jogo não-Steam) | `Joystick connected ("Controller (XBOX 360 For Windows)")` | funciona |
+| Epic only | `Found supported raw input game pad: 054c-09cc-Wireless Controller` | controller does **not** work |
+| Epic + Steam (non-Steam game) | `Joystick connected ("Controller (XBOX 360 For Windows)")` | works |
 
-`054c:09cc` = DualShock 4. O jogo "vê" o controle pelo caminho de HID/Raw Input,
-mas o input do gameplay vem do **XInput** — e ninguém cria um controle Xbox
-virtual fora da Steam. Quando você abre pela Steam, o Steam Input faz isso.
+`054c:09cc` = DualShock 4. The game "sees" the pad through the HID/Raw Input
+path, but gameplay input comes from **XInput** — and nothing creates a virtual
+Xbox pad outside of Steam. When you launch through Steam, Steam Input does that.
 
-## A solução
+## The solution
 
-`xinput1_3.dll` é um proxy de XInput colocado ao lado do `Jotunnslayer.exe`:
+`xinput1_3.dll` is an XInput proxy placed next to `Jotunnslayer.exe`:
 
-* o Windows carrega DLLs da pasta do executável antes do `System32`, então o jogo
-  carrega esse módulo no lugar do XInput do sistema;
-* ele repassa **todas** as chamadas para o XInput real do `System32`;
-* em paralelo lê o controle Sony pelo **Raw Input** (não conflita com o jogo) e
-  publica como **Xbox 360 virtual** no slot 0 (se houver um Xbox real plugado,
-  usa outro slot);
-* vibração é repassada para o DualShock 4.
+* Windows loads DLLs from the executable's folder before `System32`, so the game
+  loads this module instead of the system XInput;
+* it forwards **every** call to the real XInput in `System32`;
+* in parallel it reads the Sony pad through **Raw Input** (no conflict with the
+  game) and publishes it as a **virtual Xbox 360 pad** on slot 0 (if a real Xbox
+  pad is plugged in, it uses another slot);
+* rumble is forwarded back to the DualShock 4.
 
-## Mapeamento
+## Mapping
 
-| Controle Sony | Xbox 360 |
+| Sony controller | Xbox 360 |
 |---|---|
 | ✕ / ○ / □ / △ | A / B / X / Y |
 | L1 / R1 | LB / RB |
-| L2 / R2 | gatilhos analógicos |
+| L2 / R2 | analog triggers |
 | Share / Options | Back / Start |
-| L3 / R3 | clique dos analógicos |
-| PS | Guide (ordinal 100 do XInput) |
-| Direcional | D-pad |
+| L3 / R3 | analog stick clicks |
+| PS | Guide (XInput ordinal 100) |
+| D-pad | D-pad |
 
 ---
 
-## Instalação — Windows (Epic)
+## Install — Windows (Epic)
 
-1. Baixe o `.zip` do [release](../../releases) e feche o jogo.
-2. Copie `xinput1_3.dll` e `xinput1_4.dll` para a pasta do jogo, ao lado do
+1. Download the `.zip` from [releases](../../releases) and close the game.
+2. Copy `xinput1_3.dll` and `xinput1_4.dll` into the game folder, next to
    `Jotunnslayer.exe`:
 
    ```
@@ -61,47 +64,47 @@ virtual fora da Steam. Quando você abre pela Steam, o Steam Input faz isso.
    ...\JotunnslayerHordesofrI2Zp\xinput1_4.dll
    ```
 
-3. Ligue o controle e abra o jogo pela Epic.
+3. Connect the controller and launch the game from Epic.
 
-Ou, com o repositório clonado:
+Or, with the repository cloned:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
-# ou: -GameDir "D:\Games\JotunnslayerHordesofrI2Zp"
+# or: -GameDir "D:\Games\JotunnslayerHordesofrI2Zp"
 ```
 
-## Instalação — Linux (Proton / Wine)
+## Install — Linux (Proton / Wine)
 
-O jogo **não tem build nativo Linux** (a Epic não distribui cliente Linux), então
-no Linux ele roda via **Proton/Wine** (Heroic, Lutris, Steam). A DLL é a mesma;
-o que muda é que o Wine precisa ser instruído a carregar a DLL *nativa* em vez
-do XInput embutido dele:
+The game has **no native Linux build** (Epic does not ship a Linux client), so on
+Linux it runs through **Proton/Wine** (Heroic, Lutris, Steam). The DLL is the
+same; what changes is that Wine must be told to load the *native* DLL instead of
+its built-in XInput:
 
 ```bash
-./scripts/install-proton.sh "/caminho/para/JotunnslayerHordesofrI2Zp"
+./scripts/install-proton.sh "/path/to/JotunnslayerHordesofrI2Zp"
 ```
 
-E configure o runner com:
+Then configure the runner with:
 
 ```
 WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"
 ```
 
-* **Steam (jogo não-Steam + Proton)** — Propriedades → Opções de inicialização:
+* **Steam (non-Steam game + Proton)** — Properties → Launch Options:
   `WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b" %command%`
-* **Heroic** — Configurações do jogo → Avançado → Environment Variables:
+* **Heroic** — Game settings → Advanced → Environment Variables:
   `WINEDLLOVERRIDES=xinput1_3=n,b;xinput1_4=n,b`
-* **Lutris** — Runner options → DLL overrides: `xinput1_3=n,b` e
-  System options → Environment variables com a mesma variável acima.
+* **Lutris** — Runner options → DLL overrides: `xinput1_3=n,b` and
+  System options → Environment variables with the same variable as above.
 
-> Em Proton mais novos o problema pode nem acontecer: o Wine expõe o DualShock 4
-> via SDL como um controle XInput. Nesse caso o shim é opcional.
+> On newer Proton the problem may not even happen: Wine exposes the DualShock 4
+> through SDL as an XInput controller. In that case the shim is optional.
 
 ---
 
-## Verificar se funcionou
+## Check that it worked
 
-Na pasta do jogo é criado `jotun_xinput_shim.log`:
+A `jotun_xinput_shim.log` file is created in the game folder:
 
 ```
 [...] ds4-xinput-shim init
@@ -112,66 +115,52 @@ Na pasta do jogo é criado `jotun_xinput_shim.log`:
 [...] first input report received - pad connected
 ```
 
-Teste rápido sem abrir o jogo (Windows, controle conectado):
+Quick test without opening the game (Windows, controller connected):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\test-pad.ps1
 ```
 
-Diagnóstico de carregamento (qual `xinput*.dll` o jogo carregou):
+Load diagnostics (which `xinput*.dll` the game loaded):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\diagnose-windows.ps1 -Seconds 120
 ```
 
-## Desinstalar
+## Uninstall
 
-Apague `xinput1_3.dll`, `xinput1_4.dll` e `jotun_xinput_shim.log` da pasta do
-jogo — ou use `scripts\uninstall-windows.ps1` / `scripts/uninstall-proton.sh`.
+Delete `xinput1_3.dll`, `xinput1_4.dll` and `jotun_xinput_shim.log` from the game
+folder — or use `scripts\uninstall-windows.ps1` / `scripts/uninstall-proton.sh`.
 
-## Compilar
+## Build
 
-Precisa de Rust (toolchain MSVC) e do linker do Visual Studio.
+Requires Rust (MSVC toolchain) and the Visual Studio linker.
 
 ```powershell
 cargo build --release
-# gera target\release\xinput1_4.dll  ->  copie como xinput1_3.dll e xinput1_4.dll
+# produces target\release\xinput1_4.dll  ->  copy it as both xinput1_3.dll and xinput1_4.dll
 ```
 
-O `.def` também exporta `XInputGetStateEx` no ordinal 100 (usado para o botão
-Guide).
+The `.def` file also exports `XInputGetStateEx` at ordinal 100 (used for the
+Guide button).
 
-## Notas
+## Notes
 
-* Continua funcionando se o jogo for aberto pela Steam: o shim só *adiciona* um
-  controle virtual, o resto é repassado ao XInput real.
-* Testado com DualShock 4 (USB). DualSense/DualSense Edge usam o mesmo layout e
-  devem funcionar (vibração implementada só para o DS4).
-* DLL não assinada: alguns antivírus podem reclamar; é um proxy de XInput, código
-  aberto neste repositório.
-* "Verify" na Epic normalmente não apaga arquivos extras, mas se o
-  `xinput1_3.dll` desaparecer, instale de novo.
-* Se o jogo receber uma atualização que renomeie a DLL de input, rode o
-  `diagnose-windows.ps1` para ver qual `xinput*.dll` ele carrega.
+* It keeps working if the game is launched through Steam: the shim only *adds* a
+  virtual controller, everything else is forwarded to the real XInput.
+* Tested with a DualShock 4 (USB). DualSense/DualSense Edge share the same layout
+  and should work (rumble is implemented for the DS4 only).
+* Unsigned DLL: some antivirus tools may complain; it is an open-source XInput
+  proxy, code is in this repository.
+* Epic's "Verify" usually does not remove extra files, but if `xinput1_3.dll`
+  disappears, install it again.
+* If the game updates and renames its input DLL, run `diagnose-windows.ps1` to see
+  which `xinput*.dll` it loads.
 
----
+Detailed evidence: [docs/DIAGNOSIS.md](docs/DIAGNOSIS.md).
 
-## English summary
+## License
 
-Jotunnslayer only reacts to Xbox (XInput) pads when launched from Epic. This repo
-contains a drop-in `xinput1_3.dll` / `xinput1_4.dll` proxy that forwards every
-XInput call to the system DLL and adds a virtual Xbox 360 pad fed by a
-DualShock 4 / DualSense through Raw Input (no driver, no admin, no Steam).
+MIT — see [LICENSE](LICENSE).
 
-* **Windows:** copy both DLLs next to `Jotunnslayer.exe`.
-* **Linux:** the game only runs through Proton/Wine; run
-  `scripts/install-proton.sh <game dir>` and set
-  `WINEDLLOVERRIDES="xinput1_3=n,b;xinput1_4=n,b"`.
-
-Detailed evidence is in [docs/DIAGNOSIS.md](docs/DIAGNOSIS.md).
-
-## Licença
-
-MIT — veja [LICENSE](LICENSE).
-
-Não é afiliado à Games Farm nem à Epic Games.
+Not affiliated with Games Farm or Epic Games.
