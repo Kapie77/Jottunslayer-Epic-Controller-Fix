@@ -180,6 +180,6 @@ Detailed evidence: [docs/DIAGNOSIS.md](docs/DIAGNOSIS.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPL-3.0 — see [LICENSE](LICENSE).
 
 Not affiliated with Games Farm or Epic Games.
