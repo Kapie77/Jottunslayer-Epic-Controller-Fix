@@ -1,0 +1,5 @@
+/target
+dist/*.zip
+*.log
+jotun_xinput_shim.log
+.DS_Store

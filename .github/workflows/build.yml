@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build
+        run: cargo build --release
+      - name: Prepare DLLs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/xinput1_4.dll dist/xinput1_4.dll -Force
+          Copy-Item target/release/xinput1_4.dll dist/xinput1_3.dll -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xinput-shim-dlls
+          path: dist/*.dll

@@ -1,0 +1,18 @@
+[package]
+name = "jotunnslayer-xinput-shim"
+version = "1.1.0"
+edition = "2021"
+description = "XInput proxy that exposes DualShock 4 / DualSense pads as a virtual Xbox 360 controller (fix for Jotunnslayer on Epic Games)"
+license = "MIT"
+repository = "https://github.com/Kapie77/Jottunslayer-Epic-Controller-Fix"
+
+[lib]
+name = "xinput1_4"
+crate-type = ["cdylib"]
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
